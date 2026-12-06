@@ -1548,6 +1548,30 @@ namespace thermal {
 			},
 			true,
 		},
+		{
+			TemperatureType::SKIN,
+			{ "quiet_therm" },
+			"skin",
+			{
+			[LIGHT] = 36500,
+			[MODERATE] = 40000,
+			[SEVERE] = 46500,
+			[CRITICAL] = 50000,
+			[EMERGENCY] = 55000,
+			[SHUTDOWN] = 95000,
+			},
+			true,
+		},
+		{
+			TemperatureType::BCL_PERCENTAGE,
+			{ "socd" },
+			"socd",
+			{
+			[SEVERE] = 90,
+			[SHUTDOWN] = 99,
+			},
+			true,
+		},
 	};
 
 	std::vector<std::string> cpu_sensors_sun = {
