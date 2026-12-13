@@ -635,7 +635,8 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 	std::string buf;
 	int ret = 0, idx;
 	ThrottlingSeverity severity = ThrottlingSeverity::NONE;
-	int next_trip, curr_trip, hyst_temp = 0;
+	int next_trip = 0, curr_trip = 0, hyst_temp = 0;
+	bool has_next_trip = false;
 	int hysteresis = (sensor.thresh.type == TemperatureType::SKIN) ?
 				DEFAULT_SKIN_HYSTERESIS : DEFAULT_HYSTERESIS;
 
@@ -660,7 +661,7 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 		return;
 	}
 #endif
-	next_trip = UNKNOWN_TEMPERATURE;
+	has_next_trip = false;
 	for (idx = 0;idx <= (int)ThrottlingSeverity::SHUTDOWN; idx++) {
 		if (isnan(sensor.thresh.hotThrottlingThresholds[idx])
 			|| idx <= (int)sensor.t.throttlingStatus)
@@ -668,10 +669,11 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 
 		next_trip = sensor.thresh.hotThrottlingThresholds[idx] *
 				sensor.mulFactor;
+		has_next_trip = true;
 		break;
 	}
 
-	if (!isnan(next_trip)) {
+	if (has_next_trip) {
 		LOG(DEBUG) << "Sensor: " << sensor.t.name << " high trip:"
 			<< next_trip << std::endl;
 		snprintf(file_name, sizeof(file_name), TRIP_FILE_FORMAT,
@@ -679,14 +681,15 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 		writeToFile(std::string_view(file_name), std::to_string(next_trip));
 	}
 	if (sensor.t.throttlingStatus != ThrottlingSeverity::NONE) {
-		curr_trip = sensor.thresh.hotThrottlingThresholds[
-				(int)sensor.t.throttlingStatus]
-					* sensor.mulFactor;
-		if (!isnan(next_trip))
+		float curr_thresh = sensor.thresh.hotThrottlingThresholds[
+				(int)sensor.t.throttlingStatus];
+		if (has_next_trip && !isnan(curr_thresh)) {
+			curr_trip = curr_thresh * sensor.mulFactor;
 			hyst_temp = (next_trip - curr_trip) + (hysteresis *
 					sensor.mulFactor);
-		else
+		} else {
 			hyst_temp = hysteresis * sensor.mulFactor;
+		}
 
 	/* trip_point_x_hyst is no more writable,disable it until it properly handle it */
 #if 0
