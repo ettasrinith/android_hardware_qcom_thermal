@@ -76,9 +76,9 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb, const notifyCB &inp_cdev_cb):
 		sensorList = cmnInst.fetch_sensor_list();
 		std::lock_guard<std::mutex> _lock(sens_cb_mutex);
 		for (struct therm_sensor sens: sensorList) {
-			thermalConfig[sens.tzn] = sens;
 			cmnInst.read_temperature(sens);
 			cmnInst.estimateSeverity(sens);
+			thermalConfig[sens.tzn] = sens;
 			if (!sens.no_trip_set)
 				cmnInst.initThreshold(sens);
 		}
@@ -237,9 +237,9 @@ void ThermalUtils::eventCreateParse(int tzn, const char *name)
 		for (struct therm_sensor sens: sensorList) {
 			if (sens.sensor_name != name)
 				continue;
-			thermalConfig[sens.tzn] = sens;
 			cmnInst.read_temperature(sens);
 			cmnInst.estimateSeverity(sens);
+			thermalConfig[sens.tzn] = sens;
 			if (!sens.no_trip_set)
 				cmnInst.initThreshold(sens);
 			break;
