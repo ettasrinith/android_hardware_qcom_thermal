@@ -1543,7 +1543,7 @@ namespace thermal {
 		},
 	};
 
-	std::vector<std::string> cpu_sensors_cliffs = {
+	std::vector<std::string> cpu_sensors_cliffs_peridot = {
 		"cpu-0-0-0",
 		"cpu-0-1-0",
 		"cpu-0-2-0",
@@ -1554,10 +1554,10 @@ namespace thermal {
 		"cpu-2-0-0",
 	};
 
-	std::vector<struct target_therm_cfg> cliffs_common = {
+	std::vector<struct target_therm_cfg> cliffs_peridot = {
 		{
 			TemperatureType::CPU,
-			cpu_sensors_cliffs,
+			cpu_sensors_cliffs_peridot,
 			"",
 			{
 			[SEVERE] = 95000,
@@ -3720,7 +3720,7 @@ namespace thermal {
 		{646, pineapple_common}, //Pineapple
 		{702, pineapple_common}, //Pineapple
 		{632, cliffs_common}, //Cliffs
-		{614, cliffs_common}, //Cliffs7 (peridot / sm8635)
+		{614, cliffs_peridot}, //Cliffs7 (peridot / sm8635)
 		{618, sun_specific}, //Sun
 		{639, sun_specific}, //Sunp
 		{705, sun_specific}, //CQ8750S
@@ -3755,7 +3755,7 @@ namespace thermal {
 		{659, kera_common}, //Eliza
 		{686, kera_common}, //Eliza
 		{632, cliffs_common}, //cliffs
-		{614, cliffs_common}, //cliffs7
+		{614, cliffs_peridot}, //cliffs7 (peridot / sm8635)
 		{623, sensor_cfg_pitti}, // Kalpeni
 		{629, niobe_common}, //Matrix
 		{652, niobe_common}, // Matrix_4k
